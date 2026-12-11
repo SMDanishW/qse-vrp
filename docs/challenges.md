@@ -37,6 +37,11 @@ Running log of practical challenges. One dated entry per observation: what happe
   300-evaluation budget is exhausted before convergence. With normalisation the penalty weight has no
   systematic effect (route 0.074–0.079 for P = 60–150; Stage 1 non-monotone 0.002–0.028). One initial
   point per setting, so values are noisy; multi-start not run.
+- 2026-12-11, p = 1 landscape (`results/sweep/fig_landscape_stage1.png`), added after comparing with
+  M1/M3, whose reports include one. Normalisation only rescales the γ axis (factor 134.25), but at the
+  optimizer's step scale that turns up to ~560 oscillations per window into ~4. Same start, three endings:
+  Powell in the deepest valley (E 471), COBYLA in a shallower one (E 721), Nelder-Mead stuck at β ≈ 0
+  (E 871.5 = uniform). Local optimizers land in whichever valley is nearest, which supports multi-start.
 
 ## Encoding
 - 2026-10-18, Stage 2 one-hot encoding. Only 6 of 512 bitstrings for a 3-customer route are valid tours

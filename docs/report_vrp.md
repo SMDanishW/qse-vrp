@@ -205,6 +205,17 @@ the small probability advantage observed here.
   $\gamma$ must be about 0.003, while COBYLA's first step is 1.0. In the first run (p = 2, COBYLA, no
   normalisation) only 2 of 4096 shots hit the optimal route, fewer than uniform sampling would give.
   Normalising the cost Hamiltonian raised p_optimal on the same settings from 0.0005 to 0.079.
+- **Why normalisation helps: the p = 1 landscape (Figure 4).** With one layer there are only two angles,
+  so the exact expected energy and p_optimal can be mapped over a grid of $(\gamma, \beta)$. Normalising
+  changes no state, only the units of $\gamma$ (normalised $\gamma$ = 134.25 × un-normalised $\gamma$), so both
+  columns show the same function over the same numeric window, the scale of the optimiser's steps.
+  Un-normalised, the energy oscillates up to about 560 times across $\gamma \in [0, 1.5]$, so a step of
+  about 1 lands on an effectively random value. Normalised, the window holds about 4 oscillations and two
+  broad low-energy valleys ($\gamma \approx 0.3$, $\beta \approx 1.3$ and $\beta \approx 2.8$). The three p = 1
+  runs started from the same point and ended in different places: Powell in the deepest valley (expected
+  energy 471), COBYLA in the shallower one (721), and Nelder-Mead on the $\beta \approx 0$ edge, where the
+  mixer does nothing and the state stays uniform (871.5, the uniform-sampling energy). The landscape value
+  at each end point equals the energy recorded by that run.
 - **Initialisation.** The starting $\gamma$ alone changes route p_optimal by 5×; each setting used one
   starting point, so individual values are noisy. Multi-start or layer-by-layer initialisation is the
   natural next step and was not run.
@@ -212,6 +223,13 @@ the small probability advantage observed here.
   300-evaluation budget runs out before convergence, and Nelder-Mead degrades to uniform sampling.
 - **Penalty weights.** After normalisation, the penalty weight within the valid range had no systematic
   effect; the shape of the landscape, not P, decided the outcome.
+
+![Figure 4](../results/sweep/fig_landscape_stage1.png)
+*Figure 4. Stage 1, p = 1, P = 162: exact expected QUBO energy (top, lower is better) and p_optimal (bottom)
+over $\gamma$ and $\beta$. Left: un-normalised $\gamma$ (the stripes are finer than the 300-point grid, so
+the pattern shown is aliased). Right: normalised $\gamma$. Star: start point of the sweep; circle, square,
+triangle: where COBYLA, Nelder-Mead and Powell ended (a run ending at $\gamma < 0$ is drawn at the
+equivalent point $(-\gamma, \pi - \beta)$).*
 
 ### 6.3 Encoding
 - One-hot position encoding makes almost all bitstrings infeasible: 6 of 512 for a 3-customer route
@@ -241,7 +259,7 @@ on what hardware would achieve with the same circuits.
 ```
 conda activate qsenv314        # or any Python 3.12–3.14 env
 pip install -r requirements.txt
-python -m pytest -q            # 21 tests, includes all formulation checks
+python -m pytest -q            # 22 tests, includes all formulation checks
 python -m domains.vrp.run --config configs/vrp.yaml       # reported run (Section 5.1)
 python -m domains.vrp.sweep --config configs/vrp.yaml     # parameter study (Section 5.2)
 ```

@@ -81,6 +81,8 @@ data/  results/
 notebooks/          # 00–07 walk-throughs, one per implementation, with assert self-checks (need ipykernel)
 docs/challenges.md  # TQ3 running log
 docs/report_vrp.md  # VRP section of the group report (for M3)
+docs/VRP_Project_Documentation.docx  # plain-language Word documentation for non-specialists (13 pages)
+docs/vrp_explorer.html  # self-contained interactive page (data inlined from results/); artifact https://claude.ai/artifact/GhqjXw8g88cVg8ukwmzh5w
 README.md           # project entry point: results, deliverable map, conventions for M1/M3/M4
 tests/              # pytest; test_env.py checks installed versions == pins
 pyproject.toml      # pytest config only (pythonpath = repo root)
@@ -131,7 +133,7 @@ probability of the optimal bitstring, probability of any feasible bitstring, run
 5. [x] Stage 1 QUBO: derivation in `domains/vrp/README.md`, `problem.py`, tests (8 vars, P = 162, ground state {1,2,5}/{3,4}).
 6. [x] `common/solvers.py` (`run_qaoa` hand-written loop, `run_sa`) and `common/results.py` (`distribution_stats`, `save_result`, `load_result`).
 7. [x] Stage 2 route QUBO (`build_route_bqm`, `decode_route`, P = 102) and chaining in `domains/vrp/run.py` + `configs/vrp.yaml`; chain reaches 118.
-8. [x] QAOA study: `domains/vrp/sweep.py`, 67 runs in `results/sweep/` (summary.csv, figures); cost operator normalised in `run_qaoa`; findings in `domains/vrp/README.md`.
+8. [x] QAOA study: `domains/vrp/sweep.py`, 67 runs in `results/sweep/` (summary.csv, figures, exact p = 1 landscape `fig_landscape_stage1.png`); cost operator normalised in `run_qaoa`; findings in `domains/vrp/README.md`.
 8b. [x] Final chain run with p = 4 Powell (README "Final run"): QAOA p_optimal 0.052 / 0.177, chain cost 118.
 9. [x] Report section `docs/report_vrp.md`, root `README.md` (audience: M1/M3/M4 adapt their work, professor grades),
    and a 13-slide VRP deck with speaker notes: https://claude.ai/artifact/AhrVhE6XWQPm31VvqZcCKi (private until shared;

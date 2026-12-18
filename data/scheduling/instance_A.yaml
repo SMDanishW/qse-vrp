@@ -1,0 +1,4 @@
+# M3 job scheduling, instance A: 3 jobs on 2 identical machines (6 variables). Source: M3's normalized_sweep.py.
+name: instance_A
+job_hours: [3, 5, 2]
+n_machines: 2

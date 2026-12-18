@@ -1,0 +1,225 @@
+{
+  "domain": "scheduling",
+  "instance": "data/scheduling/instance_B.yaml",
+  "n_vars": 8,
+  "stage": "instance_B",
+  "penalties": {
+    "one_machine": 50
+  },
+  "solver": "simulated_annealing",
+  "backend": "dwave-samplers SimulatedAnnealingSampler (neal)",
+  "num_reads": 1000,
+  "num_sweeps": 1000,
+  "seeds": {
+    "annealer": 1
+  },
+  "distribution": [
+    {
+      "sample": {
+        "x_0_1": 1,
+        "x_0_2": 0,
+        "x_1_1": 0,
+        "x_1_2": 1,
+        "x_2_1": 0,
+        "x_2_2": 1,
+        "x_3_1": 1,
+        "x_3_2": 0
+      },
+      "count": 251,
+      "energy": 0.0,
+      "feasible": true
+    },
+    {
+      "sample": {
+        "x_0_1": 0,
+        "x_0_2": 1,
+        "x_1_1": 1,
+        "x_1_2": 0,
+        "x_2_1": 1,
+        "x_2_2": 0,
+        "x_3_1": 0,
+        "x_3_2": 1
+      },
+      "count": 249,
+      "energy": 0.0,
+      "feasible": true
+    },
+    {
+      "sample": {
+        "x_0_1": 0,
+        "x_0_2": 1,
+        "x_1_1": 0,
+        "x_1_2": 1,
+        "x_2_1": 1,
+        "x_2_2": 0,
+        "x_3_1": 1,
+        "x_3_2": 0
+      },
+      "count": 196,
+      "energy": 4.0,
+      "feasible": true
+    },
+    {
+      "sample": {
+        "x_0_1": 1,
+        "x_0_2": 0,
+        "x_1_1": 1,
+        "x_1_2": 0,
+        "x_2_1": 0,
+        "x_2_2": 1,
+        "x_3_1": 0,
+        "x_3_2": 1
+      },
+      "count": 158,
+      "energy": 4.0,
+      "feasible": true
+    },
+    {
+      "sample": {
+        "x_0_1": 0,
+        "x_0_2": 1,
+        "x_1_1": 1,
+        "x_1_2": 0,
+        "x_2_1": 0,
+        "x_2_2": 1,
+        "x_3_1": 1,
+        "x_3_2": 0
+      },
+      "count": 43,
+      "energy": 16.0,
+      "feasible": true
+    },
+    {
+      "sample": {
+        "x_0_1": 0,
+        "x_0_2": 1,
+        "x_1_1": 1,
+        "x_1_2": 0,
+        "x_2_1": 0,
+        "x_2_2": 1,
+        "x_3_1": 0,
+        "x_3_2": 1
+      },
+      "count": 37,
+      "energy": 16.0,
+      "feasible": true
+    },
+    {
+      "sample": {
+        "x_0_1": 1,
+        "x_0_2": 0,
+        "x_1_1": 0,
+        "x_1_2": 1,
+        "x_2_1": 1,
+        "x_2_2": 0,
+        "x_3_1": 1,
+        "x_3_2": 0
+      },
+      "count": 34,
+      "energy": 16.0,
+      "feasible": true
+    },
+    {
+      "sample": {
+        "x_0_1": 1,
+        "x_0_2": 0,
+        "x_1_1": 0,
+        "x_1_2": 1,
+        "x_2_1": 1,
+        "x_2_2": 0,
+        "x_3_1": 0,
+        "x_3_2": 1
+      },
+      "count": 32,
+      "energy": 16.0,
+      "feasible": true
+    }
+  ],
+  "runtime_s": 0.10385750000023108,
+  "formulation_check": {
+    "n_vars": 8,
+    "n_states": 256,
+    "n_feasible": 16,
+    "ground_energy": 0.0,
+    "ground_states": [
+      {
+        "x_0_1": 1,
+        "x_0_2": 0,
+        "x_1_1": 0,
+        "x_1_2": 1,
+        "x_2_1": 0,
+        "x_2_2": 1,
+        "x_3_1": 1,
+        "x_3_2": 0
+      },
+      {
+        "x_0_1": 0,
+        "x_0_2": 1,
+        "x_1_1": 1,
+        "x_1_2": 0,
+        "x_2_1": 1,
+        "x_2_2": 0,
+        "x_3_1": 0,
+        "x_3_2": 1
+      }
+    ],
+    "best_feasible_energy": 0.0,
+    "best_infeasible_energy": 50.0,
+    "gap": 50.0
+  },
+  "stats": {
+    "total_samples": 1000,
+    "n_distinct": 8,
+    "best_sample": {
+      "x_0_1": 1,
+      "x_0_2": 0,
+      "x_1_1": 0,
+      "x_1_2": 1,
+      "x_2_1": 0,
+      "x_2_2": 1,
+      "x_3_1": 1,
+      "x_3_2": 0
+    },
+    "best_energy": 0.0,
+    "best_feasible": true,
+    "most_likely_sample": {
+      "x_0_1": 1,
+      "x_0_2": 0,
+      "x_1_1": 0,
+      "x_1_2": 1,
+      "x_2_1": 0,
+      "x_2_2": 1,
+      "x_3_1": 1,
+      "x_3_2": 0
+    },
+    "most_likely_probability": 0.251,
+    "p_optimal": 0.5,
+    "p_feasible": 1.0
+  },
+  "best_feasible": {
+    "sample": {
+      "x_0_1": 1,
+      "x_0_2": 0,
+      "x_1_1": 0,
+      "x_1_2": 1,
+      "x_2_1": 0,
+      "x_2_2": 1,
+      "x_3_1": 1,
+      "x_3_2": 0
+    },
+    "count": 251,
+    "energy": 0.0,
+    "feasible": true
+  },
+  "timestamp_utc": "2026-12-13T12:58:15.961417+00:00",
+  "python": "3.12.0",
+  "package_versions": {
+    "qiskit": "2.6.0",
+    "qiskit-aer": "0.17.2",
+    "qiskit-optimization": "0.7.0",
+    "dimod": "0.12.22",
+    "dwave-samplers": "1.8.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  }
+}

@@ -1,0 +1,5 @@
+# M3 job scheduling, instance B: 4 jobs on 2 identical machines, balance the machine loads.
+# Source: JOB_HOURS in M3's four_job_sweep.py / brute_force_check.py (hand-made teaching instance).
+name: instance_B
+job_hours: [3, 5, 2, 4]
+n_machines: 2

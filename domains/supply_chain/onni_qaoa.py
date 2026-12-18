@@ -1,3 +1,8 @@
+"""Onni's (M1) supply chain QUBO and multi-start QAOA, moved here from supply_chain_qaoa.py.
+
+Integration changes only: optional seed_transpiler, run_qaoa also returns the full shot counts,
+study output goes to results/supply_chain/study/. Run the full study: python -m domains.supply_chain.onni_qaoa
+"""
 
 from __future__ import annotations
 
@@ -420,6 +425,7 @@ def run_qaoa(
     in_loop_shots: int | None = None,
     final_shots: int = 4096,
     seed: int = 42,
+    seed_transpiler: int | None = None,
 ) -> dict:
     """
     Optimize QAOA parameters on AerSimulator, then sample the optimal circuit
@@ -438,11 +444,11 @@ def run_qaoa(
     else:
         opt_sim = AerSimulator()
         qc_opt, g_vec, b_vec = build_qaoa_circuit(inst.n_vars, h, J, reps, mode="measure")
-    tqc_opt = transpile(qc_opt, backend=opt_sim, optimization_level=1)
+    tqc_opt = transpile(qc_opt, backend=opt_sim, optimization_level=1, seed_transpiler=seed_transpiler)
 
     sample_sim = AerSimulator()
     qc_meas, g_m, b_m = build_qaoa_circuit(inst.n_vars, h, J, reps, mode="measure")
-    tqc_meas = transpile(qc_meas, backend=sample_sim, optimization_level=1)
+    tqc_meas = transpile(qc_meas, backend=sample_sim, optimization_level=1, seed_transpiler=seed_transpiler)
 
     starts = make_initial_points(reps, init_strategy, n_restarts, seed=seed + reps)
     best_res = None
@@ -486,7 +492,7 @@ def run_qaoa(
     # Exact statevector evaluation of the best parameters found
     sv_sim = AerSimulator(method="statevector")
     qc_sv, g_s, b_s = build_qaoa_circuit(inst.n_vars, h, J, reps, mode="statevector")
-    tqc_sv = transpile(qc_sv, backend=sv_sim, optimization_level=1)
+    tqc_sv = transpile(qc_sv, backend=sv_sim, optimization_level=1, seed_transpiler=seed_transpiler)
     sv_res = sv_sim.run(bind_qaoa_params(tqc_sv, g_s, b_s, best_res.x)).result()
     exact_probs = Statevector(sv_res.get_statevector(0)).probabilities_dict()
     exact_metrics = evaluate_distribution(
@@ -521,6 +527,7 @@ def run_qaoa(
         "convergence_history": best_history,
         "exact_eval": exact_metrics,
         "shot_eval": shot_metrics,
+        "shot_counts": dict(counts),  # integration: full measured distribution (Qiskit bitstrings)
     }
 
 
@@ -679,8 +686,8 @@ def save_figures(
 # 4. Main Experiment Pipeline
 
 def main() -> None:
-    out_dir = Path("outputs")
-    out_dir.mkdir(exist_ok=True)
+    out_dir = Path("results/supply_chain/study")  # integration: was outputs/
+    out_dir.mkdir(parents=True, exist_ok=True)
 
     inst = DEFAULT_INSTANCE
     Q, c0 = build_qubo_matrix(inst, penalty_demand=10.0, penalty_act=10.0)

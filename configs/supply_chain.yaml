@@ -1,0 +1,26 @@
+# Supply chain (M1) run configuration: python -m domains.supply_chain.run --config configs/supply_chain.yaml
+# All seeds live here. Values reproduce M1's reported headline run (p = 3) from supply_chain_qaoa.py.
+
+instance: data/supply_chain/sc_2w3c.yaml
+results_dir: results/supply_chain
+solvers: [qaoa, sa]          # SA is optional for M1 per the brief; it costs ~0.1 s and fills the cross-domain table
+
+penalties:
+  demand: 10.0               # enumeration: P <= 7 lets an infeasible state win; P = 8 is the smallest that passes (gap 1)
+  activation: 10.0           # P = 10 (M1's choice) gives gap 3 and the unique optimum 11100011, cost 18. verify_formulation re-checks it.
+
+qaoa:                        # M1's own multi-start loop (group decision 2026-12-13: keep it, keep seed 42)
+  reps: 3                    # p; M1 reports p = 3 (lowest expected energy in his p = 1..4 sweep)
+  optimizer: COBYLA
+  init_strategy: hybrid      # 1 adiabatic-ramp start + random starts
+  n_restarts: 6
+  maxiter: 400               # M1 uses 250 + 50 p
+  in_loop_shots: null        # null = exact statevector expectation inside the optimizer loop
+  shots: 4096                # final sampling
+  seed: 42                   # M1's seed: simulator; initial points use seed + p
+  seed_transpiler: 42        # new for integration (M1 left the transpiler unseeded)
+
+sa:
+  num_reads: 1000
+  num_sweeps: 1000
+  seed: 1

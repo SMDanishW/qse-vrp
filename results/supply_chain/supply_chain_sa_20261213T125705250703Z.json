@@ -1,0 +1,215 @@
+{
+  "domain": "supply_chain",
+  "instance": "data/supply_chain/sc_2w3c.yaml",
+  "n_vars": 8,
+  "penalties": {
+    "demand": 10.0,
+    "activation": 10.0
+  },
+  "solver": "simulated_annealing",
+  "backend": "dwave-samplers SimulatedAnnealingSampler (neal)",
+  "num_reads": 1000,
+  "num_sweeps": 1000,
+  "seeds": {
+    "annealer": 1
+  },
+  "distribution": [
+    {
+      "sample": {
+        "r_1_1": 1,
+        "r_1_2": 0,
+        "r_1_3": 0,
+        "r_2_1": 0,
+        "r_2_2": 1,
+        "r_2_3": 1,
+        "w_1": 1,
+        "w_2": 1
+      },
+      "count": 731,
+      "energy": 18.0,
+      "feasible": true
+    },
+    {
+      "sample": {
+        "r_1_1": 1,
+        "r_1_2": 1,
+        "r_1_3": 1,
+        "r_2_1": 0,
+        "r_2_2": 0,
+        "r_2_3": 0,
+        "w_1": 1,
+        "w_2": 0
+      },
+      "count": 160,
+      "energy": 20.0,
+      "feasible": true
+    },
+    {
+      "sample": {
+        "r_1_1": 0,
+        "r_1_2": 0,
+        "r_1_3": 0,
+        "r_2_1": 1,
+        "r_2_2": 1,
+        "r_2_3": 1,
+        "w_1": 0,
+        "w_2": 1
+      },
+      "count": 75,
+      "energy": 20.0,
+      "feasible": true
+    },
+    {
+      "sample": {
+        "r_1_1": 0,
+        "r_1_2": 0,
+        "r_1_3": 0,
+        "r_2_1": 0,
+        "r_2_2": 1,
+        "r_2_3": 1,
+        "w_1": 0,
+        "w_2": 1
+      },
+      "count": 11,
+      "energy": 21.0,
+      "feasible": false
+    },
+    {
+      "sample": {
+        "r_1_1": 1,
+        "r_1_2": 1,
+        "r_1_3": 0,
+        "r_2_1": 0,
+        "r_2_2": 0,
+        "r_2_3": 1,
+        "w_1": 1,
+        "w_2": 1
+      },
+      "count": 10,
+      "energy": 22.0,
+      "feasible": true
+    },
+    {
+      "sample": {
+        "r_1_1": 1,
+        "r_1_2": 0,
+        "r_1_3": 1,
+        "r_2_1": 0,
+        "r_2_2": 1,
+        "r_2_3": 0,
+        "w_1": 1,
+        "w_2": 1
+      },
+      "count": 9,
+      "energy": 22.0,
+      "feasible": true
+    },
+    {
+      "sample": {
+        "r_1_1": 1,
+        "r_1_2": 1,
+        "r_1_3": 0,
+        "r_2_1": 0,
+        "r_2_2": 0,
+        "r_2_3": 0,
+        "w_1": 1,
+        "w_2": 0
+      },
+      "count": 3,
+      "energy": 23.0,
+      "feasible": false
+    },
+    {
+      "sample": {
+        "r_1_1": 1,
+        "r_1_2": 0,
+        "r_1_3": 1,
+        "r_2_1": 0,
+        "r_2_2": 0,
+        "r_2_3": 0,
+        "w_1": 1,
+        "w_2": 0
+      },
+      "count": 1,
+      "energy": 24.0,
+      "feasible": false
+    }
+  ],
+  "runtime_s": 0.13170029999946564,
+  "formulation_check": {
+    "n_vars": 8,
+    "n_states": 256,
+    "n_feasible": 10,
+    "ground_energy": 18.0,
+    "ground_states": [
+      {
+        "r_1_1": 1,
+        "r_1_2": 0,
+        "r_1_3": 0,
+        "r_2_1": 0,
+        "r_2_2": 1,
+        "r_2_3": 1,
+        "w_1": 1,
+        "w_2": 1
+      }
+    ],
+    "best_feasible_energy": 18.0,
+    "best_infeasible_energy": 21.0,
+    "gap": 3.0
+  },
+  "stats": {
+    "total_samples": 1000,
+    "n_distinct": 8,
+    "best_sample": {
+      "r_1_1": 1,
+      "r_1_2": 0,
+      "r_1_3": 0,
+      "r_2_1": 0,
+      "r_2_2": 1,
+      "r_2_3": 1,
+      "w_1": 1,
+      "w_2": 1
+    },
+    "best_energy": 18.0,
+    "best_feasible": true,
+    "most_likely_sample": {
+      "r_1_1": 1,
+      "r_1_2": 0,
+      "r_1_3": 0,
+      "r_2_1": 0,
+      "r_2_2": 1,
+      "r_2_3": 1,
+      "w_1": 1,
+      "w_2": 1
+    },
+    "most_likely_probability": 0.731,
+    "p_optimal": 0.731,
+    "p_feasible": 0.985
+  },
+  "best_feasible": {
+    "sample": {
+      "r_1_1": 1,
+      "r_1_2": 0,
+      "r_1_3": 0,
+      "r_2_1": 0,
+      "r_2_2": 1,
+      "r_2_3": 1,
+      "w_1": 1,
+      "w_2": 1
+    },
+    "count": 731,
+    "energy": 18.0,
+    "feasible": true
+  },
+  "timestamp_utc": "2026-12-13T12:57:05.250703+00:00",
+  "python": "3.12.0",
+  "package_versions": {
+    "qiskit": "2.6.0",
+    "qiskit-aer": "0.17.2",
+    "qiskit-optimization": "0.7.0",
+    "dimod": "0.12.22",
+    "dwave-samplers": "1.8.0",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  }
+}

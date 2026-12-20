@@ -30,6 +30,8 @@ single largest improvement. Full write-up: [docs/report_vrp.md](docs/report_vrp.
 | Practical challenges (TQ3) | report §6, running log [docs/challenges.md](docs/challenges.md) |
 | Reproducible structure | this README, `tests/`, pinned [requirements.txt](requirements.txt) |
 | Walk-through of each implementation | [notebooks/](notebooks/) (start with `00_overview.ipynb`) |
+| Interactive visualisation (pipeline, shot replay, study explorer) | [docs/vrp_explorer.html](docs/vrp_explorer.html), open in a browser |
+| Plain-language project documentation (Word) | [docs/VRP_Project_Documentation.docx](docs/VRP_Project_Documentation.docx) |
 
 ## Quick start
 Python 3.12–3.14 (developed on 3.14.8, Windows 11, CPU only). No quantum hardware or IBM account needed.
@@ -37,7 +39,7 @@ Python 3.12–3.14 (developed on 3.14.8, Windows 11, CPU only). No quantum hardw
 ```
 conda create -n qsenv314 python=3.14 -y && conda activate qsenv314   # or: python -m venv .venv
 pip install -r requirements.txt
-python -m pytest -q                                      # 21 tests, includes every formulation check
+python -m pytest -q                                      # 22 tests, includes every formulation check
 python -m domains.vrp.run --config configs/vrp.yaml      # full pipeline, ~20 s, writes results/
 python -m domains.vrp.sweep --config configs/vrp.yaml    # 67-run QAOA study, ~5 min, writes results/sweep/
 python -m domains.supply_chain.run --config configs/supply_chain.yaml   # M1, ~15 s, writes results/supply_chain/

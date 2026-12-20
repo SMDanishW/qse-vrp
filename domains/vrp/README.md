@@ -196,6 +196,12 @@ for the route. Each setting uses one initial point, so single values are noisy; 
 coefficient (134 for Stage 1, 118 for the route). Same settings (p = 2, COBYLA), route {1, 2, 5}:
 p_optimal 0.0005 before (`results/vrp_stage2_v0_qaoa_*.json`, baseline run) vs 0.079 after. Before,
 γ had to be ~0.003 and COBYLA's first step of 1.0 jumped out of the useful range.
+`fig_landscape_stage1.png` shows why: the exact p = 1 landscape of Stage 1 (`p1_landscape` in `sweep.py`,
+settings `sweep.landscape` in the config) over the same γ window in both units. Un-normalised, the energy
+oscillates up to ~560 times in γ ∈ [0, 1.5]; normalised, ~4 times, with two broad valleys. From the same
+start, the p = 1 runs ended in the deepest valley (Powell, energy 471), a shallower one (COBYLA, 721) and
+the flat β ≈ 0 edge (Nelder-Mead, 871.5 = uniform state). A test checks `p1_landscape` against Aer's
+exact expectation for `qaoa_ansatz`.
 
 | Factor | Stage 1 (8 qubits) | Route {1,2,5} (9 qubits) |
 |---|---|---|

@@ -13,6 +13,7 @@ from dwave.samplers import SimulatedAnnealingSampler
 from qiskit import transpile
 from qiskit.circuit.library import qaoa_ansatz
 from qiskit_aer import AerSimulator
+from qiskit.quantum_info import SparsePauliOp
 from qiskit_aer.primitives import EstimatorV2, SamplerV2
 from qiskit_optimization import QuadraticProgram
 from scipy.optimize import minimize
@@ -29,6 +30,18 @@ def _sorted_rows(rows: Iterable[tuple[dict[str, int], int, float]]) -> list[dict
         ({"sample": s, "count": int(c), "energy": float(e)} for s, c, e in rows),
         key=lambda r: (r["energy"], -r["count"]),
     )
+
+
+def normalised_cost(qp: QuadraticProgram) -> tuple[SparsePauliOp, float, float]:
+    """QUBO -> (H / s, offset, s): Ising cost operator H divided by s = max |coefficient|.
+
+    QUBO energy = s <H/s> + offset. Normalised gamma = s x physical gamma (run_qaoa step 1).
+    """
+    ising, offset = qp.to_ising()  # qubit i <-> qp variable i
+    scale = float(np.abs(ising.coeffs).max())
+    if scale == 0:
+        raise ValueError("QUBO has no non-constant terms")
+    return ising * (1 / scale), offset, scale
 
 
 def run_qaoa(
@@ -61,11 +74,7 @@ def run_qaoa(
     if optimizer not in BUDGET_OPTION:
         raise ValueError(f"unsupported optimizer {optimizer!r}; choose from {sorted(BUDGET_OPTION)}")
     names = [v.name for v in qp.variables]
-    ising, offset = qp.to_ising()  # qubit i <-> qp variable i
-    scale = float(np.abs(ising.coeffs).max())
-    if scale == 0:
-        raise ValueError("QUBO has no non-constant terms")
-    cost_op = ising * (1 / scale)
+    cost_op, offset, scale = normalised_cost(qp)
     backend = AerSimulator()
 
     logical = qaoa_ansatz(cost_op, reps=reps)

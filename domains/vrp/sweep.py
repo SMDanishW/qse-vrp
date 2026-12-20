@@ -3,24 +3,28 @@
 One factor at a time around cfg["sweep"]["baseline"]: reps x optimizer, budget x optimizer, initial gamma, penalty.
 QUBOs: Stage 1 (8 qubits) and the 3-customer Stage 2 route of the Stage 1 optimum (9 qubits).
 Every run is saved as JSON with its full distribution; summary.csv and figures go to sweep.results_dir.
+Also draws the exact p = 1 landscape of Stage 1 (fig_landscape_stage1.png), un-normalised vs normalised.
 """
 
 import argparse
 import csv
+import itertools
 from collections.abc import Callable
 from pathlib import Path
 
 import dimod
 import matplotlib
+import numpy as np
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 from matplotlib.ticker import MaxNLocator, NullFormatter  # noqa: E402
 import yaml  # noqa: E402
 
 from common.qubo_utils import bqm_to_qp, verify_formulation  # noqa: E402
 from common.results import distribution_stats, load_result, save_result  # noqa: E402
-from common.solvers import run_qaoa  # noqa: E402
+from common.solvers import normalised_cost, run_qaoa  # noqa: E402
 from domains.vrp.problem import (  # noqa: E402
     build_bqm,
     build_route_bqm,
@@ -123,6 +127,31 @@ def sweep(cfg: dict) -> list[dict]:
     return rows
 
 
+def p1_landscape(energies: np.ndarray, optimal: np.ndarray, scale: float,
+                 gammas: np.ndarray, betas: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Exact p = 1 QAOA landscape: the circuit run_qaoa builds with reps = 1, on a (beta, gamma) grid.
+
+    energies: QUBO energy of every basis state (any fixed bit order); optimal: mask of the ground states.
+    gammas are normalised: cost layer exp(-i gamma (E - offset) / scale), the offset being a global phase;
+    mixer exp(-i beta sum X) = RX(2 beta) on every qubit. Returns (expected QUBO energy, p_optimal),
+    each of shape (len(betas), len(gammas)).
+    """
+    n = int(np.log2(len(energies)))
+    c, s = np.cos(betas), -1j * np.sin(betas)
+    rx = np.stack([np.stack([c, s], -1), np.stack([s, c], -1)], -2)  # (n_beta, 2, 2)
+    expected = np.empty((len(betas), len(gammas)))
+    p_optimal = np.empty_like(expected)
+    for k, gamma in enumerate(gammas):
+        psi = np.exp(-1j * gamma * energies / scale) / np.sqrt(2**n)
+        psi = np.broadcast_to(psi, (len(betas), 2**n)).reshape((len(betas),) + (2,) * n)
+        for q in range(1, n + 1):  # same RX on every qubit, so the bit order of `energies` does not matter
+            psi = np.moveaxis(np.einsum("bij,b...j->b...i", rx, np.moveaxis(psi, q, -1)), -1, q)
+        probs = np.abs(psi.reshape(len(betas), -1)) ** 2
+        expected[:, k] = probs @ energies
+        p_optimal[:, k] = probs[:, optimal].sum(axis=1)
+    return expected, p_optimal
+
+
 # ---------------------------------------------------------------- figures (static PNG for the report)
 
 # Validated reference palette (dataviz skill, light mode): fixed categorical order, recessive neutrals.
@@ -217,6 +246,86 @@ def plot(rows: list[dict], out: Path) -> None:
         _distribution(best["path"], out / f"fig_distribution_{qubo}.png", title)
 
 
+# Sequential ramps (dataviz reference palette): blue for the first heatmap row, orange for the second.
+ENERGY_CMAP = LinearSegmentedColormap.from_list("blue", ["#cce3fd", "#519ced", "#1b64be", "#0e3d7e"])
+PROB_CMAP = LinearSegmentedColormap.from_list("orange", ["#fde3d3", "#f8a477", "#f47230", "#9c3c0e"])
+
+
+def landscape(cfg: dict, rows: list[dict], out: Path) -> None:
+    """Stage 1, p = 1: expected energy and p_optimal over (gamma, beta), un-normalised vs normalised gamma.
+
+    Both columns show the same function (normalised gamma = s x un-normalised gamma) over the same numeric
+    window, i.e. at the scale of the optimizer's steps. Markers: the sweep's start point and where each
+    optimizer's p = 1 run ended. A run ending at gamma < 0 is drawn at its mirror point (-gamma, pi - beta),
+    which has the same landscape value because H and the mixer are real.
+    """
+    lc = cfg["sweep"]["landscape"]
+    penalty = next(iter(cfg["stage1"]["penalties"].values()))
+    bqm, _ = build_qubos(cfg)["stage1"](penalty)
+    _, _, scale = normalised_cost(bqm_to_qp(bqm))
+    variables = list(bqm.variables)
+    states = np.array(list(itertools.product((0, 1), repeat=len(variables))))
+    energies = np.asarray(bqm.energies((states, variables)), dtype=float)
+    optimal = np.isclose(energies, energies.min())
+    gammas = np.linspace(0, lc["gamma_max"], lc["n_gamma"])
+    betas = np.linspace(0, np.pi, lc["n_beta"])  # one full period of the mixer
+    cycles = (energies.max() - energies.min()) * lc["gamma_max"] / (2 * np.pi)  # fastest oscillation in gamma
+    columns = [
+        (gammas * scale, f"Un-normalised: γ multiplies H\nup to ≈{cycles:.0f} oscillations here, finer than the grid",
+         "γ, un-normalised (radians)"),
+        (gammas, f"Normalised: γ multiplies H / s, s = {scale:g}\nup to ≈{cycles / scale:.0f} oscillations here",
+         "γ, normalised (= s × un-normalised γ)"),
+    ]
+    grids = [p1_landscape(energies, optimal, scale, g, betas) for g, _, _ in columns]
+
+    q = cfg["qaoa"] | cfg["sweep"]["baseline"]
+    ends = {}
+    for r in rows:
+        if r["qubo"] == "stage1" and int(r["reps"]) == 1 and "reps" in r["experiments"].split("+"):
+            res = load_result(r["path"])
+            g, b = res["optimal_gammas"][0], res["optimal_betas"][0]
+            if g < 0:
+                g, b = -g, -b
+            ends[r["optimizer"]] = (g, b % np.pi)
+
+    fig, axes = plt.subplots(2, 2, figsize=(11, 8.5), facecolor=SURFACE, sharey=True, layout="constrained")
+    extent = (0, lc["gamma_max"], 0, np.pi)
+    for row, (label, cmap) in enumerate((("expected QUBO energy (lower is better)", ENERGY_CMAP),
+                                         ("p_optimal, exact (higher is better)", PROB_CMAP))):
+        vmin, vmax = min(g[row].min() for g in grids), max(g[row].max() for g in grids)
+        for col, (_, title, xlabel) in enumerate(columns):
+            ax = axes[row][col]
+            im = ax.imshow(grids[col][row], origin="lower", aspect="auto", extent=extent, cmap=cmap,
+                           vmin=vmin, vmax=vmax, interpolation="nearest")
+            ax.scatter(q["initial_gamma"], q["initial_beta"], marker="*", s=220, color=INK, edgecolors=SURFACE, linewidths=1.5,
+                       zorder=3, label=f"start (γ = {q['initial_gamma']:g}, β = {q['initial_beta']:g})")
+            if col == 1:
+                for name, point in ends.items():
+                    ax.scatter(*point, marker=MARKERS[name], s=90, color=SURFACE, edgecolors=INK,
+                               linewidths=1.5, zorder=3, clip_on=False, label=f"{name} p = 1 result")
+            ax.set_xlim(extent[:2])
+            ax.set_ylim(extent[2:])
+            ax.tick_params(colors=MUTED, labelsize=9)
+            for spine in ax.spines.values():
+                spine.set_color(MUTED)
+            if row == 0:
+                ax.set_title(title, color=INK, fontsize=10, loc="left")
+            else:
+                ax.set_xlabel(xlabel, color=INK, fontsize=10)
+            if col == 0:
+                ax.set_ylabel("β (radians)", color=INK, fontsize=10)
+        cbar = fig.colorbar(im, ax=axes[row], shrink=0.9)
+        cbar.set_label(label, color=INK, fontsize=10)
+        cbar.ax.tick_params(colors=MUTED, labelsize=9)
+    fig.suptitle(f"{QUBO_LABEL['stage1']}, P = {penalty:g}: exact p = 1 QAOA landscape",
+                 color=INK, fontsize=12, x=0.01, ha="left")
+    handles, labels = axes[0][1].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncol=len(labels), frameon=False,
+               fontsize=9, labelcolor=INK)
+    fig.savefig(out / "fig_landscape_stage1.png", dpi=150)
+    plt.close(fig)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", required=True, type=Path)
@@ -230,6 +339,7 @@ def main() -> None:
     else:
         rows = sweep(cfg)
     plot(rows, out)
+    landscape(cfg, rows, out)
 
 
 if __name__ == "__main__":

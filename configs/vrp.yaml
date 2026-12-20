@@ -44,3 +44,6 @@ sweep:
   initial_gamma: [0.1, 0.4, 1.0, 2.0]
   stage1_penalty: [40, 60, 100, 162, 250]  # 40 = smallest that passes the brute-force check
   stage2_penalty: [60, 80, 102, 150]       # 60 = smallest that passes for every route
+  # Exact p = 1 landscape of Stage 1 (fig_landscape_stage1.png); beta spans one mixer period [0, pi].
+  # gamma_max covers the start point (initial_gamma) and every p = 1 result, at the optimizer's step scale.
+  landscape: {gamma_max: 1.5, n_gamma: 300, n_beta: 120}

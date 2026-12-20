@@ -1,0 +1,27 @@
+# Job scheduling (M3) run configuration: python -m domains.scheduling.run --config configs/scheduling.yaml
+# All seeds live here. Settings follow M3's headline four-job run (report draft: rescaled, P = 50, p = 1),
+# now on the shared QAOA loop. Headline setting confirmed by M3 (2026-12-18).
+
+instance: data/scheduling/instance_B.yaml     # 4 jobs (3, 5, 2, 4 h), 8 variables; instance_A.yaml = 3 jobs, 6 variables
+results_dir: results/scheduling
+solvers: [qaoa, sa]
+
+penalties:
+  one_machine: 50            # M3's headline P. A perfectly balanced schedule exists (energy 0), so any P >= 1 keeps the
+                             # ground state feasible (checked by enumeration); P only shapes the landscape QAOA sees.
+                             # M3's sweep over P = 10..200 is the evidence for 50; gap to the best infeasible state = 50.
+
+qaoa:
+  reps: 1                    # p (M3 headline); M3's study also ran p = 2
+  initial_gamma: 0.1         # M3 starts every angle at 0.1. NOTE: here gamma is in units of the shared normalised
+  initial_beta: 0.1          # cost operator (max |Ising coeff| = 1); M3 divided the QUBO by max(P, 25) instead
+  optimizer: COBYLA
+  maxiter: 100               # M3's budget
+  shots: 4096
+  seed_transpiler: 1         # M3 used seeds 1..20 (mean reported); one fixed seed here, as in VRP
+  seed_simulator: 1
+
+sa:
+  num_reads: 1000
+  num_sweeps: 1000
+  seed: 1

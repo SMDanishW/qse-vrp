@@ -1,0 +1,7 @@
+# M1 supply chain instance: 2 candidate warehouses, 3 customers (costs in k EUR).
+# Source: DEFAULT_INSTANCE in Onni's supply_chain_qaoa.py (hand-made teaching instance).
+name: sc_2w3c
+fixed_costs: [5.0, 6.0]          # F_i: cost of opening warehouse i (i = 1, 2)
+route_costs:                     # c_ij: cost of serving customer j from warehouse i
+  - [2.0, 6.0, 7.0]              # warehouse 1 -> customers 1, 2, 3
+  - [9.0, 2.0, 3.0]              # warehouse 2 -> customers 1, 2, 3

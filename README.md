@@ -42,6 +42,8 @@ pip install -r requirements.txt
 python -m pytest -q                                      # 22 tests, includes every formulation check
 python -m domains.vrp.run --config configs/vrp.yaml      # full pipeline, ~20 s, writes results/
 python -m domains.vrp.sweep --config configs/vrp.yaml    # 67-run QAOA study, ~5 min, writes results/sweep/
+python -m domains.supply_chain.run --config configs/supply_chain.yaml   # M1, ~15 s, writes results/supply_chain/
+python -m domains.scheduling.run --config configs/scheduling.yaml       # M3, ~1 s, writes results/scheduling/
 ```
 Run from the repository root. Seeds are fixed in the config, so the numbers reproduce exactly.
 
@@ -77,6 +79,12 @@ tests/                  pytest suite
 5. Routes are combined; `objective` gives the total distance. Every solver run (full measured
    distribution, settings, seeds, formulation check, statistics, package versions) and the chain
    summary are written to `results/` as JSON. Existing files are never overwritten.
+
+## Other domains (added by M4, 2026-12-13)
+Supply chain (M1) and job scheduling (M3) now follow the same contract: see
+[domains/supply_chain/README.md](domains/supply_chain/README.md) and
+[domains/scheduling/README.md](domains/scheduling/README.md). `common/pipeline.py` holds the
+check -> solve -> stats -> save step they share (VRP still uses its own copy in `domains/vrp/run.py`).
 
 ## For group members
 The pieces below are domain-independent and can be reused for supply chain (M1) and scheduling (M3).
